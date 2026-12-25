@@ -1,0 +1,52 @@
+{
+  "name": "@syzygy-pqc/veriforge-axiom-audit",
+  "version": "1.0.0",
+  "description": "Zero-dependency Apache-2.0 Lean 4 #print axioms, Verus admit(), and >=98%-kill mutation-spec falsification CLI & SDK closing the autoformalization spec-fidelity gap (SYZ-VERIFORGE-OS open-core wedge).",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Syzygy Holdings B.V. & Syzygy Defense, Inc.",
+  "homepage": "https://github.com/arrowv14342492abdoul-ship-it/syzygy-veriforge-axiom-audit#readme",
+  "bugs": {
+    "url": "https://github.com/arrowv14342492abdoul-ship-it/syzygy-veriforge-axiom-audit/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arrowv14342492abdoul-ship-it/syzygy-veriforge-axiom-audit.git"
+  },
+  "bin": {
+    "veriforge-axiom-audit": "./bin/veriforge-axiom-audit.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "lean4",
+    "verus",
+    "formal-verification",
+    "smt",
+    "cvc5",
+    "autoformalization",
+    "mutation-testing",
+    "do-178c",
+    "pqc",
+    "rtl"
+  ],
+  "scripts": {
+    "test": "node --test test/veriforgeAxiomAudit.test.mjs",
+    "selftest": "node bin/veriforge-axiom-audit.mjs selftest"
+  },
+  "dependencies": {},
+  "publishConfig": {
+    "access": "public"
+  }
+}
