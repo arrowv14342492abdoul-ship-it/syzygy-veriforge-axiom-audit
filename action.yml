@@ -1,0 +1,65 @@
+name: 'SYZYGY VeriForge Formal Soundness Auditor'
+description: 'Zero-dependency Lean 4, Verus, Coq & TLA+ soundness scanner with SARIF 2.1.0 & CycloneDX 1.6 CBOM output.'
+author: 'Syzygy Holdings B.V.'
+branding:
+  icon: 'shield'
+  color: 'blue'
+inputs:
+  dir:
+    description: 'Directory containing Lean 4 (.lean), Verus (.rs), Coq (.v), TLA+ (.tla), or .axioms.txt proof artifacts'
+    required: false
+    default: '.'
+  sarif-file:
+    description: 'Optional output path for OASIS SARIF 2.1.0 report'
+    required: false
+    default: 'veriforge-axiom-audit.sarif'
+  cbom-file:
+    description: 'Optional output path for OWASP CycloneDX 1.6 CBOM'
+    required: false
+    default: 'veriforge-axiom-audit.cbom.json'
+  fail-on-findings:
+    description: 'Fail the workflow step when soundness findings are detected (true/false)'
+    required: false
+    default: 'true'
+outputs:
+  passed:
+    description: 'true if zero soundness findings were detected'
+    value: ${{ steps.audit.outputs.passed }}
+  findings:
+    description: 'Total number of soundness findings detected'
+    value: ${{ steps.audit.outputs.findings }}
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js 24
+      uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+    - id: audit
+      name: Run @syzygy-pqc/veriforge-axiom-audit
+      shell: bash
+      env:
+        TARGET_DIR: ${{ inputs.dir }}
+        SARIF_OUT: ${{ inputs.sarif-file }}
+        CBOM_OUT: ${{ inputs.cbom-file }}
+        FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
+      run: |
+        set +e
+        node "${{ github.action_path }}/bin/veriforge-axiom-audit.mjs" scan --dir "$TARGET_DIR" --format sarif --out "$SARIF_OUT" --quiet
+        STATUS=$?
+        node "${{ github.action_path }}/bin/veriforge-axiom-audit.mjs" scan --dir "$TARGET_DIR" --format cbom --out "$CBOM_OUT" --quiet >/dev/null 2>&1 || true
+        FINDINGS=$(node -e "const r = JSON.parse(require('node:fs').readFileSync(process.env.SARIF_OUT,'utf8')); console.log(r.runs?.[0]?.results?.length ?? 0);")
+        PASSED=$([ "$STATUS" -eq 0 ] && echo "true" || echo "false")
+        echo "passed=$PASSED" >> "$GITHUB_OUTPUT"
+        echo "findings=$FINDINGS" >> "$GITHUB_OUTPUT"
+        {
+          echo "### SYZYGY VeriForge Formal Soundness Audit"
+          echo "| Target | Status | Findings | SARIF | CycloneDX 1.6 |"
+          echo "| :--- | :---: | :---: | :--- | :--- |"
+          echo "| \`$TARGET_DIR\` | \`$PASSED\` | \`$FINDINGS\` | \`$SARIF_OUT\` | \`$CBOM_OUT\` |"
+          echo ""
+          echo "Apache-2.0 Open-Core (`@syzygy-pqc/veriforge-axiom-audit`) · Commercial Pro & Fleet Automation: https://syzygy-pqc.eu/?dealroom=commercial&pkg=veriforge-axiom-audit"
+        } >> "$GITHUB_STEP_SUMMARY"
+        if [ "$FAIL_ON_FINDINGS" = "true" ] && [ "$STATUS" -ne 0 ]; then
+          exit "$STATUS"
+        fi

@@ -1,7 +1,7 @@
 {
   "name": "@syzygy-pqc/veriforge-axiom-audit",
-  "version": "1.0.0",
-  "description": "Zero-dependency Apache-2.0 Lean 4 #print axioms, Verus admit(), and >=98%-kill mutation-spec falsification CLI & SDK closing the autoformalization spec-fidelity gap (SYZ-VERIFORGE-OS open-core wedge).",
+  "version": "1.1.0",
+  "description": "Zero-dependency Apache-2.0 lexer-aware Lean 4, Verus, Coq, and TLA+ soundness scanner, mutation-kill gate, SARIF 2.1.0 & CycloneDX 1.6 CBOM exporter (SYZ-VERIFORGE-OS open-core wedge).",
   "type": "module",
   "license": "Apache-2.0",
   "author": "Syzygy Holdings B.V. & Syzygy Defense, Inc.",
@@ -17,11 +17,14 @@
     "veriforge-axiom-audit": "./bin/veriforge-axiom-audit.mjs"
   },
   "exports": {
-    ".": "./src/index.mjs"
+    ".": "./src/index.mjs",
+    "./lexers": "./src/lexers.mjs",
+    "./exporters": "./src/exporters.mjs"
   },
   "files": [
     "bin/",
     "src/",
+    "action.yml",
     "LICENSE",
     "README.md",
     "SECURITY.md",
@@ -33,14 +36,15 @@
   "keywords": [
     "lean4",
     "verus",
+    "coq",
+    "tlaplus",
     "formal-verification",
-    "smt",
-    "cvc5",
+    "soundness",
     "autoformalization",
     "mutation-testing",
-    "do-178c",
-    "pqc",
-    "rtl"
+    "sarif",
+    "cyclonedx",
+    "do-178c"
   ],
   "scripts": {
     "test": "node --test test/veriforgeAxiomAudit.test.mjs",
