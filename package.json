@@ -5,7 +5,7 @@
   "type": "module",
   "license": "Apache-2.0",
   "author": "Syzygy Holdings B.V. & Syzygy Defense, Inc.",
-  "homepage": "https://github.com/arrowv14342492abdoul-ship-it/syzygy-veriforge-axiom-audit#readme",
+  "homepage": "https://syzygy-pqc.eu/?dealroom=commercial&pkg=veriforge-axiom-audit",
   "bugs": {
     "url": "https://github.com/arrowv14342492abdoul-ship-it/syzygy-veriforge-axiom-audit/issues"
   },
@@ -24,7 +24,8 @@
     "src/",
     "LICENSE",
     "README.md",
-    "SECURITY.md"
+    "SECURITY.md",
+    "NOTICE"
   ],
   "engines": {
     "node": ">=22.0.0"
