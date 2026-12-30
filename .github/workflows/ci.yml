@@ -1,0 +1,54 @@
+name: CI — @syzygy-pqc/veriforge-axiom-audit (Lean 4 / Verus / Coq / TLA+ Soundness Auditor)
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ['22', '24']
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Verify zero runtime dependencies
+        run: node -e "const p = JSON.parse(require('node:fs').readFileSync('package.json','utf8')); if (Object.keys(p.dependencies || {}).length !== 0) process.exit(1);"
+      - name: Run deterministic unit tests
+        run: npm test
+      - name: Run CLI offline selftest
+        run: npm run selftest
+      - name: Verify tarball packaging
+        run: npm pack --dry-run
+
+  publish-provenance:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      - name: Publish with OIDC provenance (when NPM_TOKEN configured)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "NPM_TOKEN not configured; skipping automated publish."
+            exit 0
+          fi
+          npm publish --access public --provenance
